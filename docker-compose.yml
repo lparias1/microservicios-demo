@@ -1,0 +1,31 @@
+services:
+  # Servicio de Usuarios
+  usuarios:
+    build: ./usuario-service
+    container_name: ms-usuarios
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./usuario-service:/app  # Conecta tu carpeta local con el contenedor
+    networks:
+      - micro-red
+
+  # Servicio de Pedidos
+  pedidos:
+    build: ./pedido-service
+    container_name: ms-pedidos
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./pedido-service:/app
+    environment:
+      # IMPORTANTE: Usa el nombre del servicio 'usuarios', no 'localhost'
+      - USUARIO_SERVICE_URL=http://usuarios:5000
+    depends_on:
+      - usuarios
+    networks:
+      - micro-red
+
+networks:
+  micro-red:
+    driver: bridge
